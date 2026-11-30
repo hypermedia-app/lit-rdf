@@ -1,5 +1,11 @@
 # lit-rdf
 
+## 0.4.2
+
+### Patch Changes
+
+- 92e2714: Preserve the provided RDF environment subtype in the `provideEnvironment` mixin's `rdf` property.
+
 ## 0.4.1
 
 ### Patch Changes
