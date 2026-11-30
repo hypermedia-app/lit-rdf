@@ -31,12 +31,10 @@ export default class RdfEnvironment extends provideEnvironment(LitElement) {
     super()
     const rdf = getDefaultEnvironment()
     if (rdf === undefined) {
-      setDefaultEnvironment($rdf)
-      this.rdf = $rdf
+      // Apps that augment the environment type must register it before creating this element.
+      setDefaultEnvironment($rdf as typeof $rdf & NonNullable<ReturnType<typeof getDefaultEnvironment>>)
     }
-    else {
-      this.rdf = rdf as Environment
-    }
+    this.rdf = (rdf ?? $rdf) as Environment
   }
 
   render() {
