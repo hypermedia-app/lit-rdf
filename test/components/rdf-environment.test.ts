@@ -107,6 +107,28 @@ describe('rdf-environment', function () {
     }
   })
 
+  it('uses its own environment when standalone and inherits the parent environment when nested', async function () {
+    const parentEnvironment = new Proxy($rdf, {})
+    const childEnvironment = new Proxy($rdf, {})
+    const root = await fixture(html`
+      <div>
+        <rdf-environment id="parent" .rdf=${parentEnvironment}></rdf-environment>
+        <rdf-environment id="child" .rdf=${childEnvironment}>
+          <test-environment-consumer></test-environment-consumer>
+        </rdf-environment>
+      </div>
+    `)
+    const parent = root.querySelector('#parent')!
+    const child = root.querySelector('#child')!
+    const consumer = child.querySelector<TestEnvironmentConsumer>('test-environment-consumer')!
+
+    expect(consumer.environment.value === childEnvironment, 'consumer uses the child environment when standalone').to.be.true
+
+    parent.append(child)
+
+    expect(consumer.environment.value === parentEnvironment, 'consumer uses the parent environment when nested').to.be.true
+  })
+
   it('explains how to provide an environment when connected without one', async function () {
     const consumer = await fixture<TestEnvironmentConsumer>(html`<test-environment-consumer></test-environment-consumer>`)
 
