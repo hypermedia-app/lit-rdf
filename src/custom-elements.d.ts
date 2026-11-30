@@ -1,3 +1,5 @@
+import type { DatasetCore } from "@rdfjs/types";
+
 declare global {
 interface HTMLFilterNodeElement extends HTMLElement {
     focusNode: FocusNode;
@@ -22,13 +24,10 @@ interface HTMLFocusNodeElement extends HTMLElement {
 
 
 interface HTMLRdfDatasetElement extends HTMLElement {
-    graphs: Map<HTMLElement, { dataset: DatasetCore, graph: NamedNode | undefined }>;
-    env: Environment;
     /**
-     * The RDF/JS dataset representing the combined data graph provided in context to descendant elements.
+     * The combined RDF/JS dataset, which is empty when no graphs contribute data.
      */
-    value: DatasetCore | undefined;
-    provider: DatasetProvider;
+    readonly value: DatasetCore;
     /**
      * Registers or updates a named or default graph contributed by a child element.
      */
@@ -37,15 +36,10 @@ interface HTMLRdfDatasetElement extends HTMLElement {
      * Removes a graph previously registered by a child element.
      */
     removeGraph(host: HTMLElement): void;
-    updateDataset(): void;
 }
 
 
 interface HTMLRdfEnvironmentElement extends HTMLElement {
-    /**
-     * The RDF/JS environment instance provided in context to descendant elements.
-     */
-    rdf: Environment;
 }
 
 

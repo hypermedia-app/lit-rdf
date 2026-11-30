@@ -80,15 +80,15 @@ import { provideEnvironment } from 'lit-rdf/mixins.js'
 
 ## Updates and editing
 
-The library displays RDF data; it does not provide form-to-RDF two-way binding. To implement editing, explicitly add/delete RDF quads in application code and publish a new dataset reference through `rdf-dataset.value` or `rdf-graph.value`. In-place changes to a DatasetCore do not themselves trigger Lit property updates or context delivery. With contributed graphs, update the contribution rather than overwriting the parent's aggregate.
+To implement editing, add or remove quads in application code and assign a new dataset reference to `rdf-graph.value`. `<rdf-dataset>` then rebuilds and publishes the aggregate. In-place changes to a `DatasetCore` do not trigger Lit property updates or context delivery.
 
-Example after removing a value in application code:
+Create a replacement dataset when editing a quad in application code.
 
 ```ts
 const next = rdf.dataset([...current])
 next.delete(oldQuad)
 next.add(replacementQuad)
-// Assign next to reactive application state bound as .value=${...}.
+// Assign next to the state bound to <rdf-graph .value=${...}>.
 ```
 
 Keep these current limits in mind for demos involving live data:

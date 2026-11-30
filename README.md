@@ -7,8 +7,11 @@ Interactive examples, live previews, and API documentation are available in the 
 ## Installation
 
 ```bash
-npm install lit-rdf
+npm install lit-rdf @zazuko/env-default
 ```
+
+Declare `@zazuko/env-default` as an application dependency. `<rdf-environment>`
+imports it at runtime, including when using the stock RDF environment.
 
 ## Available Elements
 
@@ -33,14 +36,13 @@ Import the elements into your project:
 import 'lit-rdf'
 ```
 
-Compose them declaratively in your HTML or Lit templates:
+In a Lit template, bind your RDF/JS dataset to `.value` on a child `<rdf-graph>`.
+Add more `<rdf-graph>` children when you have multiple sources to merge.
 
 ```html
 <rdf-environment>
   <rdf-dataset id="graph2">
-    <!-- rdf-dataset combines the data from rdf-graph elements -->
-    <rdf-graph .value="${graph}">
-    </rdf-graph>
+    <rdf-graph .value=${graph}></rdf-graph>
 
     <!-- Target person nodes and sort them by name -->
     <target-node target-class="schema:Person" order-by="schema:name">
@@ -64,3 +66,30 @@ Compose them declaratively in your HTML or Lit templates:
 ```
 
 For more detailed guides and interactive demonstrations, visit the [Storybook documentation](https://hypermedia-app.github.io/lit-rdf/).
+
+## Custom RDF environments
+
+`<rdf-environment>` provides the stock `@zazuko/env/web.js` environment by default.
+
+To use an app environment throughout your project, configure it before creating any
+`<rdf-environment>` elements. In TypeScript, register its type in the same startup module.
+If the page already contains the tag, configure the environment before importing
+`lit-rdf` or the module that registers the element.
+
+```ts
+import { setDefaultEnvironment } from '@zazuko/env-default'
+import { appEnv } from './app-env.js'
+
+declare module '@zazuko/env-default' {
+  interface EnvironmentConfig {
+    rdf: typeof appEnv
+  }
+}
+
+setDefaultEnvironment(appEnv)
+```
+
+In descendant Lit elements, `new Environment(this)` from `lit-rdf/controllers.js`
+uses the registered type for its `.value` and its callback. The registration applies
+throughout the TypeScript project, so any providers that set `rdf` directly should
+supply a compatible environment as well.

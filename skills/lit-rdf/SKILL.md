@@ -19,7 +19,7 @@ The usual hierarchy is `rdf-environment` → `rdf-dataset` → `target-node` →
 
 `target-node`, `filter-node`, and `focus-node` provide context; they do not stamp one copy of their children per resource. Use an explicit renderer for collections. Traversal offers rendering callbacks, but those callbacks also need per-item `focus-node` wrappers when rendering nested resource elements.
 
-Use attributes for serialized IRIs and paths, and Lit property bindings for objects and functions. Examples: `target-class="schema:Person"`, `.targetClass=${rdf.ns.schema.Person}`, `.value=${dataset}`, `.filter=${callback}`, `.focusNode=${pointer}`. Attribute converters do not run for property bindings.
+Use attributes for serialized IRIs and paths, and Lit property bindings for objects and functions. Bind dataset inputs with `<rdf-graph .value=${dataset}>`. Other bindings include `target-class="schema:Person"`, `.targetClass=${rdf.ns.schema.Person}`, `.filter=${callback}`, and `.focusNode=${pointer}`. Attribute converters do not run for property bindings.
 
 Import `lit-rdf` for element registration; import controllers from `lit-rdf/controllers.js` and the environment mixin from `lit-rdf/mixins.js`. The root entrypoint does not export controller classes. Avoid private `src/` imports in consumer examples.
 
