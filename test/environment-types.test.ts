@@ -64,6 +64,9 @@ const customEnvironment = `
   assertType<IsSame<typeof provider.rdf, typeof appEnv>>()
   const MixedProvider = provideEnvironment(LitElement)
   assertType<IsSame<InstanceType<typeof MixedProvider>['rdf'], typeof appEnv>>()
+  const FallbackProvider = provideEnvironment(LitElement, appEnv)
+  assertType<IsSame<InstanceType<typeof FallbackProvider>['rdf'], typeof appEnv>>()
+  new FallbackProvider().rdf.greeting()
 `
 
 it.each([
