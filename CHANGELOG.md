@@ -1,5 +1,11 @@
 # lit-rdf
 
+## 0.4.1
+
+### Patch Changes
+
+- 41849a2: Use `provideEnvironment(Base, defaultEnv)` to opt in to inheriting an ancestor’s RDF/JS environment. An explicit `rdf` assignment takes precedence, and `defaultEnv` is used when no ancestor provides an environment. The one-argument mixin and plain `<rdf-environment>` retain their existing behavior.
+
 ## 0.4.0
 
 ### Minor Changes
