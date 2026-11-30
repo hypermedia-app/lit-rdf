@@ -9,7 +9,7 @@ export type LitElementConstructor<T = unknown> = new (...args: any[]) => T & Lit
 /**
  * Interface for elements providing an RDF/JS environment.
  */
-export type WithEnvironment = {
+export type WithEnvironment<E extends Environment = Environment> = {
   /** The RDF/JS environment instance. */
-  rdf: Environment
+  rdf: E
 }

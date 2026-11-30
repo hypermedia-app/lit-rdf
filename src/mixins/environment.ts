@@ -48,5 +48,5 @@ export function provideEnvironment<T extends LitElementConstructor, E extends En
     }
   }
 
-  return Impl as T & LitElementConstructor<WithEnvironment>
+  return Impl as T & LitElementConstructor<WithEnvironment<E>>
 }
