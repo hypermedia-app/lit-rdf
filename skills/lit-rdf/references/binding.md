@@ -18,7 +18,8 @@ const dataset = rdf.dataset([
 
 render(html`
   <rdf-environment>
-    <rdf-dataset .value=${dataset}>
+    <rdf-dataset>
+      <rdf-graph .value=${dataset}></rdf-graph>
       <target-node target-node="https://example.org/alice">
         <h2><resource-label predicate="schema:name"></resource-label></h2>
         <resource-link property="schema:url">Homepage</resource-link>
@@ -28,13 +29,13 @@ render(html`
 `, document.body)
 ```
 
-Expected output: a heading “Alice” and a “Homepage” anchor linking to `https://alice.example.org/`. The environment supplies RDF factories; the dataset supplies the graph; the target supplies a Clownface pointer; resource elements consume that pointer.
+The example renders a heading “Alice” and a “Homepage” anchor linking to `https://alice.example.org/`. The environment supplies RDF factories. The child graph contributes data to `<rdf-dataset>`, which provides that data to `<target-node>`. The resource elements consume the resulting Clownface pointer.
 
 `resource-label` defaults to `rdfs:label`. Specify `predicate="schema:name"` for schema names; there is no automatic fallback across arbitrary label predicates. `resource-link` uses the focus URI when `property` is absent or resolves no value. Supply its visible content in the default slot. `resource-value` displays the current pointer's raw `.value`; it has no predicate lookup or datatype formatting API.
 
 ## Compose graph sources
 
-Use either a dataset bound directly to `rdf-dataset.value`, as above, or child graph contributions:
+Use one `<rdf-graph>` for an assembled dataset. Add one child graph per source when `<rdf-dataset>` should merge several sources.
 
 ```ts
 html`
@@ -49,7 +50,7 @@ html`
 `
 ```
 
-Here `peopleDataset` and `labelsDataset` are RDF/JS DatasetCore objects, not strings. Graph contributions are merged; without a `graph` override their existing quad graph terms are preserved. Setting `graph` rewrites all contributed quads to that named graph. Graph contribution updates rebuild `rdf-dataset.value`, so avoid treating its direct value binding as an additional independently merged source.
+Bind RDF/JS `DatasetCore` objects as `peopleDataset` and `labelsDataset`. `<rdf-dataset>` merges the contributions and publishes the result through its read-only `value` property. The property returns an empty dataset when no graph contributes data. By default, quads keep their graph terms. Setting `graph` on a child rewrites that child's contributed quads to the specified named graph.
 
 `rdf-graph` has no `src` URL loader or inline Turtle parser. Fetch/parse RDF in application code, then bind the resulting dataset. Its `window.graphs` lookup is an optional preloaded factory mechanism keyed by `data-graph` or `id`, not a network loader. The current update hook watches `value`; changing only `graph` does not resubmit the contribution.
 

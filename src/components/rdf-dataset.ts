@@ -1,16 +1,16 @@
 import { css, html, LitElement } from 'lit'
-import { customElement, property, state } from 'lit/decorators.js'
+import { customElement, state } from 'lit/decorators.js'
 import { provide } from '@lit/context'
+import Dataset from '@rdfjs/dataset'
 import type { DatasetCore, NamedNode } from '@rdfjs/types'
 import type { DatasetProvider } from '../context.js'
 import { dataset as context, datasetProvider } from '../context.js'
 import { Environment } from '../controllers/Environment.js'
 
 /**
- * A container element that consumes or provides an RDF dataset and exposes a Clownface
- * graph pointer context to descendant elements.
+ * Combines RDF data contributed by child `<rdf-graph>` elements and provides it in context.
  *
- * @summary Provides a clownface graph pointer context to child elements.
+ * @summary Provides the combined RDF dataset to child elements.
  * @tag rdf-dataset
  * @slot - Default slot for child elements that consume the RDF graph context.
  */
@@ -22,38 +22,36 @@ export default class RdfDataset extends LitElement implements DatasetProvider {
     }
   `
 
+  /** @ignore */
   private graphs: Map<HTMLElement, { dataset: DatasetCore, graph: NamedNode | undefined }> = new Map()
+  private env = new Environment(this)
 
-  private env: Environment
-
-  /**
-   * The RDF/JS dataset representing the combined data graph provided in context to descendant elements.
-   */
+  /** @ignore */
   @provide({ context })
-  @property({ type: Object })
-  public value: DatasetCore | undefined
+  @state()
+  private _aggregate: DatasetCore = Dataset.dataset()
 
+  /** @ignore */
   @provide({ context: datasetProvider })
   @state()
-  private provider: DatasetProvider
+  private provider: DatasetProvider = this
 
-  constructor() {
-    super()
-
-    this.env = new Environment(this)
-    this.provider = this
+  /** The combined RDF/JS dataset, which is empty when no graphs contribute data. */
+  get value(): DatasetCore {
+    return this._aggregate
   }
 
-  /**
-   * Registers or updates a named or default graph contributed by a child element.
-   *
-   * @param host The hosting element contributing the graph
-   * @param dataset The RDF/JS dataset representing the graph
-   * @param graph Optional named graph URI
-   */
-  updateGraph(host: HTMLElement, dataset: DatasetCore, graph: NamedNode | undefined): void {
-    this.graphs.set(host, { dataset, graph })
+  connectedCallback() {
+    super.connectedCallback()
     this.updateDataset()
+  }
+
+  /** Registers or updates a named or default graph contributed by a child element. */
+  updateGraph(host: HTMLElement, dataset: DatasetCore, graph: NamedNode | undefined): void {
+    if (host.isConnected) {
+      this.graphs.set(host, { dataset, graph })
+      this.updateDataset()
+    }
   }
 
   /**
@@ -62,17 +60,26 @@ export default class RdfDataset extends LitElement implements DatasetProvider {
    * @param host The hosting element whose graph to remove
    */
   removeGraph(host: HTMLElement): void {
-    this.graphs.delete(host)
-    if (this.isConnected) {
+    if (this.graphs.delete(host)) {
       this.updateDataset()
     }
   }
 
+  /** @ignore */
   private updateDataset() {
-    this.value = [...this.graphs.values()]
-      .reduce((acc: ReturnType<typeof this.env.value.dataset>, { dataset, graph }) => {
+    // Child graphs can unregister after this element's environment has been cleared.
+    if (!this.isConnected) {
+      if (this.graphs.size === 0) {
+        this._aggregate = Dataset.dataset()
+      }
+      return
+    }
+
+    const rdf = this.env.value
+    this._aggregate = [...this.graphs.values()]
+      .reduce((acc: ReturnType<typeof rdf.dataset>, { dataset, graph }) => {
         if (graph) {
-          return acc.merge([...dataset].map(quad => this.env.value.fromQuad({
+          return acc.merge([...dataset].map(quad => rdf.fromQuad({
             ...quad,
             termType: 'Quad',
             graph,
@@ -80,7 +87,7 @@ export default class RdfDataset extends LitElement implements DatasetProvider {
         }
 
         return acc.merge(dataset)
-      }, this.env.value.dataset())
+      }, rdf.dataset())
   }
 
   render(): unknown {

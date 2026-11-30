@@ -1,4 +1,4 @@
-import { expect, fixture, html } from '@open-wc/testing'
+import { elementUpdated, expect, fixture, html } from '@open-wc/testing'
 import sinon from 'sinon'
 import { LitElement } from 'lit'
 import { customElement } from 'lit/decorators.js'
@@ -224,11 +224,11 @@ describe('rdf-graph', function () {
       <test-dataset></test-dataset>
     `)
 
-    const dynamicGraph = document.createElement('rdf-graph') as RdfGraph
+    const dynamicGraph = document.createElement('rdf-graph')
     dynamicGraph.id = 'dynamic-graph'
 
     parent.appendChild(dynamicGraph)
-    await dynamicGraph.updateComplete
+    await elementUpdated(dynamicGraph)
 
     expect(dynamicGraph.value).to.be.ok
     expect(dynamicGraph.value?.size).to.equal(1)

@@ -33,14 +33,13 @@ Import the elements into your project:
 import 'lit-rdf'
 ```
 
-Compose them declaratively in your HTML or Lit templates:
+In a Lit template, bind your RDF/JS dataset to `.value` on a child `<rdf-graph>`.
+Add more `<rdf-graph>` children when you have multiple sources to merge.
 
 ```html
 <rdf-environment>
   <rdf-dataset id="graph2">
-    <!-- rdf-dataset combines the data from rdf-graph elements -->
-    <rdf-graph .value="${graph}">
-    </rdf-graph>
+    <rdf-graph .value=${graph}></rdf-graph>
 
     <!-- Target person nodes and sort them by name -->
     <target-node target-class="schema:Person" order-by="schema:name">

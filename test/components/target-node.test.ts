@@ -2,9 +2,11 @@ import { expect, fixture, html } from '@open-wc/testing'
 import $rdf from '@zazuko/env/web.js'
 import type { GraphPointer } from 'clownface'
 import type { NamedNode } from '@rdfjs/types'
+import type RdfDataset from '../../src/components/rdf-dataset.js'
 import type TargetNode from '../../src/components/target-node.js'
 import '../../src/components/rdf-environment.js'
 import '../../src/components/rdf-dataset.js'
+import '../../src/components/rdf-graph.js'
 import '../../src/components/target-node.js'
 
 const alice = $rdf.namedNode('https://example.org/alice')
@@ -29,7 +31,8 @@ describe('target-node selectors', function () {
       it(`selects from the ambient dataset with ${property} bound to a ${usePointer ? 'GraphPointer' : 'NamedNode'}`, async function () {
         const root = await fixture(html`
           <rdf-environment>
-            <rdf-dataset .value=${dataset}>
+            <rdf-dataset>
+              <rdf-graph .value=${dataset}></rdf-graph>
               <target-node></target-node>
             </rdf-dataset>
           </rdf-environment>
@@ -42,9 +45,14 @@ describe('target-node selectors', function () {
         target[property] = value
         await target.updateComplete
 
+        const aggregate = root.querySelector<RdfDataset>('rdf-dataset')!.value
+        expect(aggregate?.size).to.equal(dataset.size)
+        for (const quad of dataset) {
+          expect(aggregate?.has(quad)).to.equal(true)
+        }
         expect(target.focusNode?.terms).to.have.length(1)
         expect(target.focusNode?.term?.equals(expected)).to.equal(true)
-        expect(target.focusNode?.dataset).to.equal(dataset)
+        expect(target.focusNode?.dataset).to.equal(aggregate)
       })
     }
   }
