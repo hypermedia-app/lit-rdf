@@ -18,12 +18,13 @@ export class Environment<E extends AppEnvironment = AppEnvironment> {
    *
    * @param host The hosting LitElement / ReactiveControllerHost
    * @param callback Optional callback invoked whenever the environment becomes available or changes
+   * @param fallback Local environment to use when no parent provides one at connection time
    */
-  constructor(host: ReactiveControllerHost & HTMLElement, callback?: (value: E) => void) {
+  constructor(host: ReactiveControllerHost & HTMLElement, callback?: (value: E) => void, private readonly fallback?: E) {
     this.consumer = new ContextConsumer(host, {
       context: environment as Context<unknown, E>,
       callback: (value) => {
-        if (value) {
+        if (fallback === undefined && value) {
           callback?.(value)
         }
       },
@@ -31,8 +32,9 @@ export class Environment<E extends AppEnvironment = AppEnvironment> {
 
     host.addController({
       hostConnected: () => {
-        if (!this.consumer.value) {
-          throw missingEnvironmentError()
+        const value = this.value
+        if (fallback !== undefined) {
+          callback?.(value)
         }
       },
       hostDisconnected: () => {
@@ -42,14 +44,15 @@ export class Environment<E extends AppEnvironment = AppEnvironment> {
   }
 
   /**
-   * Gets the consumed RDF/JS environment.
-   * Throws an error if no ancestor element provides the environment.
+   * Gets the consumed RDF/JS environment or the supplied fallback.
+   * Throws an error if neither is available.
    */
   get value() {
-    if (!this.consumer.value) {
+    const value = this.consumer.value ?? this.fallback
+    if (!value) {
       throw missingEnvironmentError()
     }
 
-    return this.consumer.value
+    return value
   }
 }

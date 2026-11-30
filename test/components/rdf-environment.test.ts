@@ -30,11 +30,15 @@ class TestEnvironmentConsumer extends LitElement {
 
 @customElement('test-empty-environment-provider')
 class TestEmptyEnvironmentProvider extends provideEnvironment(LitElement) {
-  constructor() {
-    super()
-    this.rdf = undefined as unknown as RdfEnvironment
+  render() {
+    return html`<slot></slot>`
   }
+}
 
+const localDefault = new Proxy($rdf, {})
+
+@customElement('test-local-environment-provider')
+class TestLocalEnvironmentProvider extends provideEnvironment(LitElement, localDefault) {
   render() {
     return html`<slot></slot>`
   }
@@ -107,7 +111,30 @@ describe('rdf-environment', function () {
     }
   })
 
-  it('uses its own environment when standalone and inherits the parent environment when nested', async function () {
+  it('uses the configured default when nested without an explicit assignment', async function () {
+    const previous = getDefaultEnvironment()
+    const configured = new Proxy($rdf, {})
+    const parentEnvironment = new Proxy($rdf, {})
+    setDefaultEnvironment(configured)
+
+    try {
+      const parent = await fixture(html`
+        <rdf-environment .rdf=${parentEnvironment}>
+          <rdf-environment>
+            <test-environment-consumer></test-environment-consumer>
+          </rdf-environment>
+        </rdf-environment>
+      `)
+      const consumer = parent.querySelector<TestEnvironmentConsumer>('test-environment-consumer')!
+
+      expect(consumer.environment.value === configured, 'nested rdf-environment uses the configured default').to.be.true
+    }
+    finally {
+      setDefaultEnvironment(previous)
+    }
+  })
+
+  it('keeps an explicit environment when moved under a parent provider', async function () {
     const parentEnvironment = new Proxy($rdf, {})
     const childEnvironment = new Proxy($rdf, {})
     const root = await fixture(html`
@@ -126,7 +153,7 @@ describe('rdf-environment', function () {
 
     parent.append(child)
 
-    expect(consumer.environment.value === parentEnvironment, 'consumer uses the parent environment when nested').to.be.true
+    expect(consumer.environment.value === childEnvironment, 'explicit assignment takes precedence over parent').to.be.true
   })
 
   it('explains how to provide an environment when connected without one', async function () {
@@ -165,5 +192,65 @@ describe('rdf-environment', function () {
 
     expect(consumer.connectionError).to.be.instanceOf(Error)
     expect(() => consumer.environment.value).to.throw(/<rdf-environment>|provideEnvironment/)
+  })
+})
+
+describe('provideEnvironment', function () {
+  it('leaves the one-argument mixin unset inside an environment provider', async function () {
+    const parent = await fixture(html`
+      <rdf-environment>
+        <test-empty-environment-provider>
+          <test-environment-consumer></test-environment-consumer>
+        </test-empty-environment-provider>
+      </rdf-environment>
+    `)
+    const consumer = parent.querySelector<TestEnvironmentConsumer>('test-environment-consumer')!
+
+    expect(consumer.connectionError).to.be.instanceOf(Error)
+    expect(consumer.received).to.be.undefined
+  })
+
+  it('uses the parent when nested and the supplied default ahead of the global default when standalone', async function () {
+    const previous = getDefaultEnvironment()
+    const globalDefault = new Proxy($rdf, {})
+    const parentEnvironment = new Proxy($rdf, {})
+    setDefaultEnvironment(globalDefault)
+
+    try {
+      const root = await fixture(html`
+        <div>
+          <rdf-environment .rdf=${parentEnvironment}></rdf-environment>
+          <test-local-environment-provider>
+            <test-environment-consumer></test-environment-consumer>
+          </test-local-environment-provider>
+        </div>
+      `)
+      const parent = root.querySelector('rdf-environment')!
+      const child = root.querySelector<TestLocalEnvironmentProvider>('test-local-environment-provider')!
+      const consumer = child.querySelector<TestEnvironmentConsumer>('test-environment-consumer')!
+
+      expect(consumer.environment.value === localDefault, 'supplied default takes precedence over global default').to.be.true
+
+      parent.append(child)
+
+      expect(consumer.environment.value === parentEnvironment, 'parent takes precedence over supplied default').to.be.true
+
+      root.append(child)
+
+      expect(consumer.environment.value === localDefault, 'supplied default returns after leaving the parent').to.be.true
+
+      parent.append(child)
+
+      expect(consumer.environment.value === parentEnvironment, 'parent is inherited again after reconnecting').to.be.true
+
+      child.rdf = globalDefault
+      root.append(child)
+      parent.append(child)
+
+      expect(consumer.environment.value === globalDefault, 'later explicit assignment takes precedence over parent').to.be.true
+    }
+    finally {
+      setDefaultEnvironment(previous)
+    }
   })
 })
