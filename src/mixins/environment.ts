@@ -13,19 +13,19 @@ import { Environment as EnvironmentController } from '../controllers/Environment
  * @param defaultEnv Enables parent lookup and supplies a fallback when neither an explicit `rdf` nor a parent environment is available.
  * @returns Enhanced class providing environment context
  */
-export function provideEnvironment<T extends LitElementConstructor>(base: T, defaultEnv?: Environment) {
+export function provideEnvironment<T extends LitElementConstructor, E extends Environment = Environment>(base: T, defaultEnv?: E) {
   class Impl extends base {
     private hasExplicitEnvironment?: true
 
     @provide({ context })
-    private providedEnvironment!: Environment
+    private providedEnvironment!: E
 
     @property({ state: true, noAccessor: true })
-    get rdf(): Environment {
+    get rdf(): E {
       return this.providedEnvironment
     }
 
-    set rdf(value: Environment) {
+    set rdf(value: E) {
       this.hasExplicitEnvironment = true
       this.setEnvironment(value)
     }
@@ -41,7 +41,7 @@ export function provideEnvironment<T extends LitElementConstructor>(base: T, def
       }
     }
 
-    private setEnvironment(value: Environment) {
+    private setEnvironment(value: E) {
       const previous = this.providedEnvironment
       this.providedEnvironment = value
       this.requestUpdate('rdf', previous)
