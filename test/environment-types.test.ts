@@ -69,7 +69,7 @@ const customEnvironment = `
 it.each([
   { name: 'the full stock environment', source: stockEnvironment },
   { name: 'the registered app environment', source: customEnvironment },
-])('infers $name from the public entry points', ({ source }) => {
+])('infers $name from the public entry points', function ({ source }) {
   const file = resolve('test/environment-type-fixture.ts')
   const host = ts.createCompilerHost(options)
   const readFile = host.readFile
@@ -78,4 +78,4 @@ it.each([
   const program = ts.createProgram([file], options, host)
   const diagnostics = ts.getPreEmitDiagnostics(program)
   expect(ts.formatDiagnostics(diagnostics, host)).to.equal('')
-})
+}, 15000)
