@@ -1,5 +1,21 @@
 # lit-rdf
 
+## 0.4.0
+
+### Minor Changes
+
+- dc57e69: `rdf-dataset.value` is now a read-only view of the datasets contributed by its child `<rdf-graph>` elements. It returns an empty RDF/JS dataset when no graph contributes data. The `value` attribute on `<rdf-dataset>` has been removed.
+  
+  Move Lit bindings from `<rdf-dataset .value=${data}>` to a child `<rdf-graph .value=${data}></rdf-graph>`. For imperative updates, assign `graphElement.value = data` on the child `<rdf-graph>`.
+  
+  This also fixes teardown errors and rebuilds the combined dataset on reconnect, including when the last child graph was removed while detached.
+
+### Patch Changes
+
+- dc57e69: Throw an actionable error when an environment controller is connected without a defined RDF/JS environment provider.
+- dc57e69: Allow apps to configure a custom RDF/JS environment at startup and register its type through module augmentation. Apps that use the stock environment retain its full type.
+- 3ec5f7f: Allow GraphPointer property bindings for all four target-node selectors, matching the existing Clownface runtime support.
+
 ## 0.3.5
 
 ### Patch Changes
