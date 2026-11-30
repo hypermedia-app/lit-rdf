@@ -7,8 +7,11 @@ Interactive examples, live previews, and API documentation are available in the 
 ## Installation
 
 ```bash
-npm install lit-rdf
+npm install lit-rdf @zazuko/env-default
 ```
+
+Declare `@zazuko/env-default` as an application dependency. `<rdf-environment>`
+imports it at runtime, including when using the stock RDF environment.
 
 ## Available Elements
 
@@ -67,8 +70,6 @@ For more detailed guides and interactive demonstrations, visit the [Storybook do
 ## Custom RDF environments
 
 `<rdf-environment>` provides the stock `@zazuko/env/web.js` environment by default.
-If your app calls `setDefaultEnvironment()`, declare `@zazuko/env-default` in the
-app's `dependencies` with a version compatible with lit-rdf's peer dependency.
 
 To use an app environment throughout your project, configure it before creating any
 `<rdf-environment>` elements. In TypeScript, register its type in the same startup module.
