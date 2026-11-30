@@ -1,6 +1,7 @@
 import { css, html, LitElement } from 'lit'
 import { customElement } from 'lit/decorators.js'
-import { getDefaultEnvironment } from '../default-environment.js'
+import { getDefaultEnvironment, setDefaultEnvironment } from '@zazuko/env-default'
+import $rdf from '@zazuko/env/web.js'
 import type { Environment } from '../environment.js'
 import { provideEnvironment } from '../mixins/environment.js'
 
@@ -28,7 +29,14 @@ export default class RdfEnvironment extends provideEnvironment(LitElement) {
 
   constructor() {
     super()
-    this.rdf = getDefaultEnvironment()
+    const rdf = getDefaultEnvironment()
+    if (rdf === undefined) {
+      setDefaultEnvironment($rdf)
+      this.rdf = $rdf
+    }
+    else {
+      this.rdf = rdf as Environment
+    }
   }
 
   render() {

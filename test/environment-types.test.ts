@@ -9,9 +9,11 @@ const { options } = ts.parseJsonConfigFileContent(config.config, ts.sys, process
 const imports = `
   import type { ReactiveControllerHost } from 'lit'
   import $rdf from '@zazuko/env/web.js'
+  import type { Environment as DefaultEnvironmentType } from '@zazuko/env-default'
+  import { getDefaultEnvironment, setDefaultEnvironment } from '@zazuko/env-default'
   import 'lit-rdf'
   import { Environment } from 'lit-rdf/controllers.js'
-  import { configureEnvironment, type MinimumEnvironment } from 'lit-rdf/environment.js'
+  import type { MinimumEnvironment } from 'lit-rdf/environment.js'
   import { provideEnvironment } from 'lit-rdf/mixins.js'
   import { LitElement } from 'lit'
 
@@ -30,7 +32,9 @@ const stockEnvironment = `
 
   const provider = document.createElement('rdf-environment')
   assertType<IsSame<typeof provider.rdf, typeof $rdf>>()
-  configureEnvironment($rdf)
+  setDefaultEnvironment($rdf)
+  assertType<IsSame<Parameters<typeof setDefaultEnvironment>[0], DefaultEnvironmentType | undefined>>()
+  assertType<IsSame<ReturnType<typeof getDefaultEnvironment>, DefaultEnvironmentType | undefined>>()
 
   type ExtendedEnvironment = typeof $rdf & { greeting(): string }
   const explicit = new Environment<ExtendedEnvironment>(host)
@@ -40,14 +44,15 @@ const stockEnvironment = `
 const customEnvironment = `
   declare const appEnv: MinimumEnvironment & { greeting(): string }
 
-  declare module 'lit-rdf/environment.js' {
+  declare module '@zazuko/env-default' {
     interface EnvironmentConfig {
       rdf: typeof appEnv
     }
   }
 
-  configureEnvironment(appEnv)
-  assertType<IsSame<Parameters<typeof configureEnvironment>[0], typeof appEnv>>()
+  setDefaultEnvironment(appEnv)
+  assertType<IsSame<Parameters<typeof setDefaultEnvironment>[0], typeof appEnv | undefined>>()
+  assertType<IsSame<ReturnType<typeof getDefaultEnvironment>, typeof appEnv | undefined>>()
 
   const controller = new Environment(host, env => {
     assertType<IsSame<typeof env, typeof appEnv>>()

@@ -1,9 +1,9 @@
 import { expect, fixture, html } from '@open-wc/testing'
+import { getDefaultEnvironment, setDefaultEnvironment } from '@zazuko/env-default'
 import $rdf from '@zazuko/env/web.js'
 import { LitElement } from 'lit'
 import { customElement } from 'lit/decorators.js'
 import { Environment } from '../../src/controllers/Environment.js'
-import { configureEnvironment } from '../../src/environment.js'
 import type { Environment as RdfEnvironment } from '../../src/environment.js'
 import { provideEnvironment } from '../../src/mixins/environment.js'
 import '../../src/components/rdf-environment.js'
@@ -42,19 +42,46 @@ class TestEmptyEnvironmentProvider extends provideEnvironment(LitElement) {
 
 describe('rdf-environment', function () {
   it('provides the stock environment without startup configuration', async function () {
-    const provider = await fixture(html`
-      <rdf-environment>
-        <test-environment-consumer></test-environment-consumer>
-      </rdf-environment>
-    `)
+    setDefaultEnvironment(undefined)
 
-    const consumer = provider.querySelector<TestEnvironmentConsumer>('test-environment-consumer')!
-    expect(consumer.environment.value).to.equal($rdf)
+    try {
+      const provider = await fixture(html`
+        <rdf-environment>
+          <test-environment-consumer></test-environment-consumer>
+        </rdf-environment>
+      `)
+
+      const consumer = provider.querySelector<TestEnvironmentConsumer>('test-environment-consumer')!
+      expect(consumer.environment.value).to.equal($rdf)
+      expect(getDefaultEnvironment()).to.equal($rdf)
+    }
+    finally {
+      setDefaultEnvironment(undefined)
+    }
+  })
+
+  it('provides the environment configured through @zazuko/env-default', async function () {
+    const configured = new Proxy($rdf, {})
+    setDefaultEnvironment(configured)
+
+    try {
+      const provider = await fixture(html`
+        <rdf-environment>
+          <test-environment-consumer></test-environment-consumer>
+        </rdf-environment>
+      `)
+
+      const consumer = provider.querySelector<TestEnvironmentConsumer>('test-environment-consumer')!
+      expect(consumer.environment.value).to.equal(configured)
+    }
+    finally {
+      setDefaultEnvironment(undefined)
+    }
   })
 
   it('provides the configured environment to descendants of new providers', async function () {
     const configured = new Proxy($rdf, {})
-    configureEnvironment(configured)
+    setDefaultEnvironment(configured)
 
     try {
       const root = await fixture(html`
@@ -76,7 +103,7 @@ describe('rdf-environment', function () {
       }
     }
     finally {
-      configureEnvironment($rdf)
+      setDefaultEnvironment($rdf)
     }
   })
 

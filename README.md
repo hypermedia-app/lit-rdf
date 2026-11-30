@@ -74,16 +74,16 @@ If the page already contains the tag, configure the environment before importing
 `lit-rdf` or the module that registers the element.
 
 ```ts
-import { configureEnvironment } from 'lit-rdf/environment.js'
+import { setDefaultEnvironment } from '@zazuko/env-default'
 import { appEnv } from './app-env.js'
 
-declare module 'lit-rdf/environment.js' {
+declare module '@zazuko/env-default' {
   interface EnvironmentConfig {
     rdf: typeof appEnv
   }
 }
 
-configureEnvironment(appEnv)
+setDefaultEnvironment(appEnv)
 ```
 
 In descendant Lit elements, `new Environment(this)` from `lit-rdf/controllers.js`
