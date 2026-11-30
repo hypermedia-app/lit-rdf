@@ -63,7 +63,9 @@ export default class RdfDataset extends LitElement implements DatasetProvider {
    */
   removeGraph(host: HTMLElement): void {
     this.graphs.delete(host)
-    this.updateDataset()
+    if (this.isConnected) {
+      this.updateDataset()
+    }
   }
 
   private updateDataset() {
