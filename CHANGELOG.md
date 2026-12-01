@@ -1,5 +1,11 @@
 # lit-rdf
 
+## 0.4.3
+
+### Patch Changes
+
+- f61e146: Allow `provideEnvironment` to accept a fallback that satisfies `MinimumEnvironment` while preserving the fallback's type on `rdf`.
+
 ## 0.4.2
 
 ### Patch Changes
