@@ -1,7 +1,7 @@
 import { createContext } from '@lit/context'
 import type { GraphPointer, MultiPointer } from 'clownface'
 import type { DatasetCore, NamedNode, Term } from '@rdfjs/types'
-import type { Environment } from './environment.js'
+import type { MinimumEnvironment } from './environment.js'
 
 /**
  * Function type that extracts a sort key (RDF Term, string, number, or boolean) from a clownface GraphPointer.
@@ -13,7 +13,7 @@ export interface SortPredicate {
 /**
  * Lit Context identifier for providing and consuming the RDF/JS Environment.
  */
-export const environment = createContext<Environment>(Symbol('environment'))
+export const environment = createContext<MinimumEnvironment>(Symbol('environment'))
 
 /**
  * Interface for parent elements (such as `<rdf-dataset>`) that allow child elements

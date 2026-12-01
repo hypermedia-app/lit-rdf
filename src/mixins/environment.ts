@@ -1,7 +1,7 @@
 import { provide } from '@lit/context'
 import { property } from 'lit/decorators.js'
 import type { LitElementConstructor, WithEnvironment } from '../constructor.js'
-import type { Environment } from '../environment.js'
+import type { Environment, MinimumEnvironment } from '../environment.js'
 import { environment as context } from '../context.js'
 import { Environment as EnvironmentController } from '../controllers/Environment.js'
 
@@ -13,7 +13,7 @@ import { Environment as EnvironmentController } from '../controllers/Environment
  * @param defaultEnv Enables parent lookup and supplies a fallback when neither an explicit `rdf` nor a parent environment is available.
  * @returns Enhanced class providing environment context
  */
-export function provideEnvironment<T extends LitElementConstructor, E extends Environment = Environment>(base: T, defaultEnv?: E) {
+export function provideEnvironment<T extends LitElementConstructor, E extends MinimumEnvironment = Environment>(base: T, defaultEnv?: E) {
   class Impl extends base {
     private hasExplicitEnvironment?: true
 
@@ -33,7 +33,7 @@ export function provideEnvironment<T extends LitElementConstructor, E extends En
     constructor(...args: any[]) {
       super(...args)
       if (defaultEnv !== undefined) {
-        new EnvironmentController(this, (value) => {
+        new EnvironmentController<E>(this, (value) => {
           if (!this.hasExplicitEnvironment) {
             this.setEnvironment(value)
           }
