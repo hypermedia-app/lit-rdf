@@ -1,7 +1,7 @@
 import type { ReactiveControllerHost } from 'lit'
 import { type Context, ContextConsumer } from '@lit/context'
 import { environment } from '../context.js'
-import type { Environment as AppEnvironment } from '../environment.js'
+import type { Environment as AppEnvironment, MinimumEnvironment } from '../environment.js'
 
 function missingEnvironmentError() {
   return new Error('Environment not available. Make sure a parent <rdf-environment> element or provideEnvironment() mixin provides a defined rdf environment.')
@@ -10,7 +10,7 @@ function missingEnvironmentError() {
 /**
  * Reactive controller for consuming the ambient RDF/JS environment from context.
  */
-export class Environment<E extends AppEnvironment = AppEnvironment> {
+export class Environment<E extends MinimumEnvironment = AppEnvironment> {
   private consumer: ContextConsumer<Context<unknown, E>, ReactiveControllerHost & HTMLElement>
 
   /**

@@ -39,6 +39,21 @@ const stockEnvironment = `
   type ExtendedEnvironment = typeof $rdf & { greeting(): string }
   const explicit = new Environment<ExtendedEnvironment>(host)
   assertType<IsSame<typeof explicit.value, ExtendedEnvironment>>()
+
+  declare const minimumEnv: MinimumEnvironment
+  declare const customEnv: MinimumEnvironment & { greeting(): string }
+  const StockProvider = provideEnvironment(LitElement)
+  assertType<IsSame<InstanceType<typeof StockProvider>['rdf'], typeof $rdf>>()
+
+  const MinimumProvider = provideEnvironment<typeof LitElement, MinimumEnvironment>(LitElement)
+  new MinimumProvider().rdf = minimumEnv
+
+  const FallbackProvider = provideEnvironment(LitElement, customEnv)
+  assertType<IsSame<InstanceType<typeof FallbackProvider>['rdf'], typeof customEnv>>()
+  new FallbackProvider().rdf.greeting()
+
+  const minimumController = new Environment(host, undefined, minimumEnv)
+  assertType<IsSame<typeof minimumController.value, MinimumEnvironment>>()
 `
 
 const customEnvironment = `
